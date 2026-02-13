@@ -1,0 +1,246 @@
+:root {
+  --bg-color: #0f172a;
+  --board-dark: #1e293b;
+  --board-light: #334155;
+  --highlight: rgba(34, 197, 94, 0.4);
+  --selected: rgba(56, 189, 248, 0.6);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --white-piece: #e2e8f0;
+  --black-piece: #000000;
+  --black-piece-stroke: #475569;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #a855f7;
+  --error: #ef4444;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Prevent horizontal scroll */
+}
+
+/* Typography & Title */
+.neon-title {
+  background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+}
+
+/* Board Layout */
+.board-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.board-container {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1 / 1;
+  /* Maintains square shape */
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+  background: var(--board-dark);
+  padding: 10px;
+}
+
+.chessboard {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.square {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Responsive font size based on viewport width, capped at reasonable sizes */
+  font-size: clamp(1.5rem, 8vw, 4rem);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+/* Adjust font size for tablet/desktop to not be huge */
+@media (min-width: 768px) {
+  .square {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+}
+
+.square.light {
+  background-color: var(--board-light);
+}
+
+.square.dark {
+  background-color: var(--board-dark);
+}
+
+.square.selected {
+  background-color: var(--selected) !important;
+  box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.8);
+}
+
+.square.highlight::after {
+  content: '';
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  background-color: var(--highlight);
+  border-radius: 50%;
+  opacity: 0.8;
+  box-shadow: 0 0 10px var(--highlight);
+}
+
+.square.highlight.capture::after {
+  background-color: transparent;
+  border: 4px solid var(--error);
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  opacity: 0.6;
+  box-shadow: inset 0 0 15px var(--error);
+}
+
+.piece {
+  z-index: 10;
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  line-height: 1;
+  /* Important for vertical centering */
+}
+
+.piece.white {
+  color: var(--white-piece);
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+.piece.black {
+  color: #000;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* Controls Panel Styling (Glassmorphism over Bootstrap) */
+.controls-panel {
+  background: rgba(30, 41, 59, 0.5) !important;
+  /* Override bootstrap bg if needed */
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.turn-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: var(--white-piece);
+  box-shadow: 0 0 10px var(--white-piece);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.turn-dot.black {
+  background-color: #000;
+  box-shadow: 0 0 10px #666;
+  border: 1px solid #fff;
+}
+
+/* Form Overrides for Dark Theme */
+.form-select {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  border-color: var(--board-light);
+}
+
+.form-select:focus {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25);
+}
+
+/* Modal */
+.promotion-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.promotion-modal:not(.hidden) {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.promotion-content {
+  background: var(--board-dark);
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid var(--accent-primary);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+}
+
+.promotion-options {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.promotion-option {
+  font-size: 2.5rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+.promotion-option:hover {
+  transform: scale(1.2);
+  background: var(--board-light);
+}
+
+/* Utilities */
+.check {
+  background-color: rgba(239, 68, 68, 0.3) !important;
+  box-shadow: inset 0 0 15px var(--error);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Mobile Specific tweaks if Bootstrap grid isn't enough */
+@media (max-width: 576px) {
+  .board-container {
+    padding: 5px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  }
+
+  .neon-title {
+    font-size: 2.5rem;
+    /* Bootstrap display-4 is a bit big for mobile */
+  }
+}
